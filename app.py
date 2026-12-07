@@ -69,12 +69,32 @@ MODULES = [
      "Hourly / daily / monthly / annual cost of a scenario"),
     ("pages/5_Pricing_Comparison.py", "5 · Pricing Comparison", ":material/compare_arrows:",
      "On-Demand vs Reserved vs Savings Plans vs Spot; S3 storage tiers"),
+    ("pages/6_Workload_Simulator.py", "6 · Workload Simulator", ":material/trending_up:",
+     "Infrastructure and cost needed as monthly requests grow"),
+    ("pages/7_Cost_Optimizer.py", "7 · Cost Optimizer", ":material/auto_fix_high:",
+     "Ranked cost-saving recommendations and the 15% target check"),
+    ("pages/9_Budget_Management.py", "9 · Budget Management", ":material/savings:",
+     "Departmental budgets, thresholds and warnings (Floci Budgets)"),
+    ("pages/10_Resource_Utilization.py", "10 · Resource Utilization", ":material/speed:",
+     "CPU / memory analysis and rightsizing (Floci CloudWatch)"),
+    ("pages/11_Cost_Allocation.py", "11 · Cost Allocation", ":material/sell:",
+     "Spend by department, project and environment; tag compliance"),
+    ("pages/12_Scaling_Analysis.py", "12 · Scaling Analysis", ":material/stacks:",
+     "Fixed fleet vs auto scaling during campaigns"),
+    ("pages/13_Storage_and_Backup.py", "13 · Storage and Backup", ":material/inventory_2:",
+     "Storage classes, lifecycle policies and backup retention"),
+    ("pages/14_Reports.py", "8 · Reports", ":material/summarize:",
+     "Management report with CSV and printable exports"),
+    ("pages/15_Forecast_and_Anomalies.py", "Bonus · Forecast & Anomalies", ":material/query_stats:",
+     "Cost forecasting and unusual-spend detection"),
 ]
-cols = st.columns(len(MODULES))
-for col, (path, label, icon, desc) in zip(cols, MODULES):
-    with col.container(border=True, height="stretch"):
-        st.page_link(path, label=label, icon=icon)
-        st.caption(desc)
+PER_ROW = 5
+for start in range(0, len(MODULES), PER_ROW):
+    cols = st.columns(PER_ROW)
+    for col, (path, label, icon, desc) in zip(cols, MODULES[start:start + PER_ROW]):
+        with col.container(border=True, height="stretch"):
+            st.page_link(path, label=label, icon=icon)
+            st.caption(desc)
 
 st.subheader("Floci service compatibility")
 st.caption("Each operation is called once against the running Floci instance, as the brief requires.")

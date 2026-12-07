@@ -61,39 +61,62 @@ def ce_has_data(df: pd.DataFrame) -> bool:
 
 # ============================================================ synthetic billing
 # Monthly spend per department at the END of the dataset. Total is about
-# $5,600/month, over the company-wide $5,000 budget in the final-demo scenario.
+# $5,770/month, over the company-wide $5,000 budget in the final-demo scenario.
+# Against the Module 9 department budgets, Development and IT Operations end
+# over budget and E-commerce ends in the 80% warning band.
 DEPARTMENTS = {
     "Development": {
-        "monthly": 950, "project": "DevPlatform", "account": "222222222222",
+        "monthly": 1080, "project": "DevPlatform", "account": "222222222222",
+        "owner": "DevTeam", "cost_center": "CC1001",
         "services": {"EC2": 0.75, "S3": 0.25},
         "regions": {"us-east-1": 1.0}, "envs": {"Development": 1.0},
         "weekend": 0.55,          # dev boxes idle at weekends (if scheduled)
     },
     "E-commerce": {
-        "monthly": 2400, "project": "ECommerce", "account": "111111111111",
+        "monthly": 2550, "project": "ECommerce", "account": "111111111111",
+        "owner": "ECommerceTeam", "cost_center": "CC1002",
         "services": {"EC2": 0.45, "RDS": 0.30, "S3": 0.10, "ELB": 0.15},
         "regions": {"us-east-1": 0.7, "eu-west-1": 0.3}, "envs": {"Production": 0.85, "Staging": 0.15},
         "weekend": 1.15,          # shoppers peak at weekends
     },
     "Analytics": {
-        "monthly": 1150, "project": "DataLake", "account": "333333333333",
+        "monthly": 1000, "project": "DataLake", "account": "333333333333",
+        "owner": "DataTeam", "cost_center": "CC1003",
         "services": {"EC2": 0.55, "S3": 0.25, "Athena": 0.20},
         "regions": {"us-west-2": 1.0}, "envs": {"Production": 0.7, "Development": 0.3},
         "weekend": 0.8,
     },
     "Customer Services": {
-        "monthly": 500, "project": "SupportDesk", "account": "111111111111",
+        "monthly": 380, "project": "SupportDesk", "account": "111111111111",
+        "owner": "SupportTeam", "cost_center": "CC1004",
         "services": {"Lambda": 0.35, "DynamoDB": 0.45, "S3": 0.20},
         "regions": {"us-east-1": 1.0}, "envs": {"Production": 1.0},
         "weekend": 0.7,
     },
     "IT Operations": {
-        "monthly": 600, "project": "Operations", "account": "111111111111",
+        "monthly": 760, "project": "Operations", "account": "111111111111",
+        "owner": "ITTeam", "cost_center": "CC1005",
         "services": {"CloudWatch": 0.40, "AWS Backup": 0.60},
         "regions": {"us-east-1": 1.0}, "envs": {"Production": 1.0},
         "weekend": 1.0,
     },
 }
+
+# Cost-allocation tags from the Module 11 tagging structure.
+TAG_COLUMNS = ["department", "project", "environment", "owner", "cost_center"]
+UNTAGGED = "(untagged)"     # like Cost Explorer's "No tag" value
+
+# Resources that were launched without some (or all) tags. Matching rows get
+# UNTAGGED in the listed tag columns, so their cost cannot be fully allocated.
+# (department, service, environment or None for all) -> missing tags
+TAG_GAPS = [
+    # ad-hoc data-science instances with no tags at all: cost is unallocated
+    (("Analytics", "EC2", "Development"), TAG_COLUMNS),
+    # incomplete tags: department known, other tags missing
+    (("Development", "S3", None), ["owner", "cost_center"]),
+    (("E-commerce", "ELB", "Staging"), ["environment", "owner"]),
+    (("IT Operations", "CloudWatch", None), ["cost_center"]),
+]
 
 # Monthly growth per service. Storage and backup grow fastest (from the brief).
 SERVICE_GROWTH = {"EC2": 0.025, "RDS": 0.02, "S3": 0.045, "ELB": 0.02, "Athena": 0.035,
@@ -128,6 +151,7 @@ def generate_synthetic_billing(start: dt.date | None = None, end: dt.date | None
     Trend: each service grows at SERVICE_GROWTH per month, so spend at `end`
     equals the DEPARTMENTS monthly level. Noise: weekday pattern,
     lognormal day-to-day noise, and a few injected cost spikes (anomalies).
+    Tags: the TAG_GAPS resources are missing some or all tags (UNTAGGED).
     """
     if start is None or end is None:
         start, end = default_period()
@@ -150,7 +174,8 @@ def generate_synthetic_billing(start: dt.date | None = None, end: dt.date | None
                     code, usage_type, unit_price, unit = SERVICE_USAGE[svc]
                     frames.append(pd.DataFrame({
                         "date": days, "account_id": cfg["account"], "department": dept,
-                        "project": cfg["project"], "environment": env, "service": svc,
+                        "project": cfg["project"], "environment": env, "owner": cfg["owner"],
+                        "cost_center": cfg["cost_center"], "service": svc,
                         "service_code": code, "region": region, "usage_type": usage_type,
                         "usage_unit": unit, "cost_usd": cost,
                     }))
@@ -166,6 +191,14 @@ def generate_synthetic_billing(start: dt.date | None = None, end: dt.date | None
     unit_prices = {k: v[2] for k, v in SERVICE_USAGE.items()}
     df["usage_qty"] = (df.cost_usd / df.service.map(unit_prices)).round(3)
     df["cost_usd"] = df.cost_usd.round(4)
+
+    # Remove tags from the TAG_GAPS resources (after spikes, which match on department).
+    for (dept, svc, env), missing in TAG_GAPS:
+        mask = (df.department == dept) & (df.service == svc)
+        if env is not None:
+            mask &= df.environment == env
+        df.loc[mask, missing] = UNTAGGED
+
     df["source"] = SRC_SIM
     return df
 

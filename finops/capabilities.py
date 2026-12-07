@@ -9,7 +9,7 @@ import datetime as dt
 
 import pandas as pd
 
-from finops.aws_client import FLOCI_ENDPOINT, get_client
+from finops.aws_client import FLOCI_ACCOUNT_ID, FLOCI_ENDPOINT, get_client
 
 
 def _period(days_back: int = 90):
@@ -42,6 +42,21 @@ PROBES = [
      lambda r: "forecast returned"),
     ("ce", "get_tags", lambda c: c.get_tags(TimePeriod=_period()),
      lambda r: f"{len(r.get('Tags', []))} tag keys"),
+    # ---- services used by Modules 9-13 (read-only calls; nothing is created here)
+    ("budgets", "describe_budgets", lambda c: c.describe_budgets(AccountId=FLOCI_ACCOUNT_ID),
+     lambda r: f"{len(r.get('Budgets', []))} budgets"),
+    ("cloudwatch", "list_metrics", lambda c: c.list_metrics(),
+     lambda r: f"{len(r.get('Metrics', []))} metrics"),
+    ("ec2", "describe_instances", lambda c: c.describe_instances(),
+     lambda r: f"{sum(len(x['Instances']) for x in r.get('Reservations', []))} instances"),
+    ("resourcegroupstaggingapi", "get_resources", lambda c: c.get_resources(),
+     lambda r: f"{len(r.get('ResourceTagMappingList', []))} tagged resources"),
+    ("s3", "list_buckets", lambda c: c.list_buckets(),
+     lambda r: f"{len(r.get('Buckets', []))} buckets"),
+    ("backup", "list_backup_plans", lambda c: c.list_backup_plans(),
+     lambda r: f"{len(r.get('BackupPlansList', []))} backup plans"),
+    ("autoscaling", "describe_auto_scaling_groups", lambda c: c.describe_auto_scaling_groups(),
+     lambda r: f"{len(r.get('AutoScalingGroups', []))} groups"),
 ]
 
 
