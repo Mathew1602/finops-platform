@@ -10,7 +10,20 @@ def test_synthetic_is_deterministic_and_labelled():
     b = B.generate_synthetic_billing(START, END, seed=1)
     assert a.equals(b)
     assert set(a.source) == {B.SRC_SIM}
-    assert set(a.department) == set(B.DEPARTMENTS)
+    assert set(a.department) == set(B.DEPARTMENTS) | {B.UNTAGGED}
+
+
+def test_tag_gaps():
+    df = B.generate_synthetic_billing(START, END)
+    tags = df[B.TAG_COLUMNS]
+    untagged = (tags == B.UNTAGGED).all(axis=1)
+    incomplete = (tags == B.UNTAGGED).any(axis=1) & ~untagged
+    assert untagged.any() and incomplete.any()
+    # fully untagged cost keeps its account, so it can still be traced
+    assert set(df[untagged].account_id) == {B.DEPARTMENTS["Analytics"]["account"]}
+    # incomplete rows keep their department, so budgets still see their cost
+    assert (df[incomplete].department != B.UNTAGGED).all()
+    assert (tags != B.UNTAGGED).all(axis=1).mean() > 0.8      # most spend is fully tagged
 
 
 def test_synthetic_trend_increases_and_matches_calibration():
