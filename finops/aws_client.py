@@ -8,6 +8,8 @@ from botocore.config import Config
 
 FLOCI_ENDPOINT = os.environ.get("FLOCI_ENDPOINT", "http://localhost:4566")
 DEFAULT_REGION = os.environ.get("AWS_DEFAULT_REGION", "us-east-1")
+# Floci reports this account ID for every resource; the Budgets API needs it explicitly.
+FLOCI_ACCOUNT_ID = os.environ.get("FLOCI_ACCOUNT_ID", "000000000000")
 
 _CONFIG = Config(connect_timeout=3, read_timeout=10, retries={"max_attempts": 1})
 

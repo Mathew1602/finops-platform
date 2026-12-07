@@ -86,3 +86,42 @@ def assumptions_panel(extra: dict | None = None, expanded: bool = False) -> None
         st.markdown("**Excluded from estimates:**\n" + "\n".join(f"- {e}" for e in A.EXCLUSIONS))
         st.caption("An estimate is not an AWS bill. Data transfer, requests, taxes, discounts and "
                    "commitments can change the final amount.")
+
+
+# ------------------------------------------------------------------ shared by Modules 6-14
+
+@st.cache_data(show_spinner="Loading synthetic billing dataset...")
+def get_billing() -> pd.DataFrame:
+    """The simulated billing dataset (Module 2), cached once for every page."""
+    from finops import billing as B
+    return B.load_synthetic_billing()
+
+
+def simulated_notice(what: str) -> None:
+    """Red banner required by the brief whenever a page shows simulated data."""
+    st.error(f"**SIMULATED DATA.** {what} These figures are not actual AWS expenditure or measurements.",
+             icon=":material/science:")
+
+
+STATUS_COLOR = {"Normal": "green", "Warning": "orange", "Budget reached": "violet", "Budget exceeded": "red"}
+
+
+def status_badge(status: str) -> None:
+    st.badge(status, color=STATUS_COLOR.get(status, "gray"))
+
+
+@st.cache_data(show_spinner="Running the optimisation engine...")
+def run_optimizer(storage_policy: str | None = None, backup_option: str | None = None,
+                  schedule_non_production: bool = True, use_commitments: bool = True, use_spot: bool = True,
+                  web_tier_autoscaling: bool = True, max_risk: str = "Medium") -> dict:
+    """Module 7 result for the last complete month, cached per settings (shared by Optimizer, Reports, Home)."""
+    from finops import optimizer as O
+    catalog, _ = get_catalog()
+    billing = get_billing()
+    month, util, metrics = O.default_inputs(catalog, billing)
+    defaults = O.Settings()
+    s = O.Settings(storage_policy=storage_policy or defaults.storage_policy,
+                   backup_option=backup_option or defaults.backup_option,
+                   schedule_non_production=schedule_non_production, use_commitments=use_commitments,
+                   use_spot=use_spot, web_tier_autoscaling=web_tier_autoscaling, max_risk=max_risk)
+    return O.run(billing, month, util, metrics, catalog, s)
