@@ -14,17 +14,17 @@ It implements all **13 modules** of the term project plus two bonus features:
 | 5 | Pricing Model Comparison | `pages/5_Pricing_Comparison.py` | `finops/pricing_models.py` | Pricing (via catalog) |
 | 6 | Workload Simulator | `pages/6_Workload_Simulator.py` | `finops/workload.py` | Pricing (via catalog) |
 | 7 | Cost Optimization Engine | `pages/7_Cost_Optimizer.py` | `finops/optimizer.py` | - |
-| 8 | Cost Reporting and Visualization | `pages/14_Reports.py` | `finops/reports.py` | - |
+| 8 | Cost Reporting and Visualization | `pages/8_Reports.py` | `finops/reports.py` | - |
 | 9 | Budget Management | `pages/9_Budget_Management.py` | `finops/budgets.py` | Budgets |
 | 10 | Resource Utilization and Rightsizing | `pages/10_Resource_Utilization.py` | `finops/utilization.py` | CloudWatch |
 | 11 | Cost Allocation and Tagging | `pages/11_Cost_Allocation.py` | `finops/allocation.py` | EC2, S3 (tags) |
 | 12 | Scaling and Auto Scaling Analysis | `pages/12_Scaling_Analysis.py` | `finops/scaling.py` | Auto Scaling |
 | 13 | Storage Lifecycle and Backup | `pages/13_Storage_and_Backup.py` | `finops/storage.py` | S3 lifecycle, Backup |
-| Bonus A+B | Cost Forecasting and Anomaly Detection | `pages/15_Forecast_and_Anomalies.py` | `finops/forecast.py` | - |
+| Bonus A+B | Cost Forecasting and Anomaly Detection | `pages/14_Forecast_and_Anomalies.py` | `finops/forecast.py` | - |
 
 The Home page (`app.py`) shows an overall cost summary against the $5,000 monthly budget, links
-to every module, and the Floci compatibility check. Module 8 is page 14 ("Reports"), as in the
-brief's page list, so it comes last: it consolidates every other module.
+to every module, and the Floci compatibility check. Pages are numbered and ordered by module
+number (1-13), following the brief's module list; the bonus page is 14.
 
 ---
 
@@ -101,7 +101,7 @@ Scenario: monthly budget $5,000, spend is rising, management wants at least a 15
 | 9. Storage and backup | 13 Storage and Backup | Lifecycle policies save 46-60%; 35-day backup retention saves 41% |
 | 10. Recommendations | 7 Cost Optimizer | 30+ ranked recommendations from 10 rules |
 | 11. Potential savings | 7 Cost Optimizer | $2,420/month (42%); low-risk items alone $2,001 (35%), so the 15% target ($861) is met |
-| 12. Management report | 14 Reports | Conclusion, charts, CSV zip and printable HTML (save as PDF) |
+| 12. Management report | 8 Reports | Conclusion, charts, CSV zip and printable HTML (save as PDF) |
 
 Before presenting, click once: *Create / update budgets* (page 9), *Create sample resources*
 (page 11), *Create / update ASG* (page 12), *Apply these rules* and *Create backup plan*
@@ -265,7 +265,7 @@ Most other pages also have their own CSV download.
 ```
 finops-platform/
 ├── app.py                      # Home page
-├── pages/                      # Streamlit pages (one per module; 14 = Reports, 15 = bonus)
+├── pages/                      # Streamlit pages, numbered by module (8 = Reports, 14 = bonus)
 ├── finops/
 │   ├── aws_client.py           # boto3 clients -> Floci
 │   ├── capabilities.py         # Floci operation probe
