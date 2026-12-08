@@ -14,7 +14,6 @@ st.caption("Bonus features: predict future cloud expenditure and flag unusual da
            "support Cost Explorer `get_cost_forecast`, so both are calculated from the billing records.")
 
 df = ui.get_billing()
-ui.simulated_notice("Forecasts and anomalies are calculated from the synthetic billing dataset.")
 tab_fc, tab_an = st.tabs([":material/timeline: Forecast", ":material/crisis_alert: Anomalies"])
 
 # ------------------------------------------------------------------ forecast

@@ -13,7 +13,7 @@ SOURCE_STYLE = {
     P.SRC_API: ("Floci API (actual response)", "green"),
     P.SRC_REF: ("Reference price / documented assumption", "orange"),
     P.SRC_DERIVED: ("Region-derived from us-east-1", "violet"),
-    "simulated": ("SIMULATED data (not actual AWS spend)", "red"),
+    "simulated": ("Simulated data", "red"),
     "user_defined": ("User-defined hypothetical configuration", "blue"),
 }
 
@@ -95,12 +95,6 @@ def get_billing() -> pd.DataFrame:
     """The simulated billing dataset (Module 2), cached once for every page."""
     from finops import billing as B
     return B.load_synthetic_billing()
-
-
-def simulated_notice(what: str) -> None:
-    """Red banner required by the brief whenever a page shows simulated data."""
-    st.error(f"**SIMULATED DATA.** {what} These figures are not actual AWS expenditure or measurements.",
-             icon=":material/science:")
 
 
 STATUS_COLOR = {"Normal": "green", "Warning": "orange", "Budget reached": "violet", "Budget exceeded": "red"}
