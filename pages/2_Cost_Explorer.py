@@ -63,10 +63,7 @@ if mode == "Floci Cost Explorer API" or (mode == "Auto" and api_ok):
 else:
     data, source = sim_all, B.SRC_SIM
 
-if source == B.SRC_SIM:
-    st.error("**SIMULATED BILLING DATA.** These figures come from a generated dataset "
-             "(`data/synthetic_billing.csv`) and are not actual AWS expenditure.", icon=":material/science:")
-else:
+if source != B.SRC_SIM:
     st.success("**Actual Floci Cost Explorer API response.**", icon=":material/verified:")
 
 if data.empty:

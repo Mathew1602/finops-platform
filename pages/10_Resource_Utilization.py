@@ -29,8 +29,6 @@ def analysis(m, cat):
 
 m = metrics(end)
 a = analysis(m, catalog)
-ui.simulated_notice("CPU, memory and network values are generated (`data/utilization_metrics.csv`), 30 days of "
-                    "hourly data for a sample fleet.")
 ui.source_badges(["simulated"] + a.price_source.unique().tolist())
 
 # ------------------------------------------------------------------ KPIs

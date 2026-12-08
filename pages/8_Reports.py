@@ -22,8 +22,6 @@ opt = ui.run_optimizer()
 month = opt["month"]
 report = R.build_report(billing, month, opt)
 h = report["headline"]
-ui.simulated_notice("This report is built from the simulated billing dataset and documented assumptions.")
-
 # ------------------------------------------------------------------ headline
 st.subheader(f"Summary for {h['month']}")
 k1, k2, k3, k4, k5 = st.columns(5)

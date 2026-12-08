@@ -16,8 +16,6 @@ st.caption("Module 6: how changes in demand affect cloud expenditure. Monthly re
            "infrastructure they need, then priced with the Module 4 estimator.")
 
 catalog, _ = ui.get_catalog()
-ui.simulated_notice("The workload levels and the capacity model are assumptions; prices come from the catalog.")
-
 # ------------------------------------------------------------------ inputs
 with st.sidebar:
     st.subheader("Capacity model")

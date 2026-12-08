@@ -23,8 +23,6 @@ def inventory():
 
 
 inv = inventory()
-ui.simulated_notice("The object inventory (`data/storage_inventory.csv`) and the backup resources are generated; "
-                    "their totals follow the brief's storage table.")
 tab_usage, tab_classes, tab_policy, tab_backup = st.tabs(
     [":material/folder: Storage usage", ":material/compare: Storage classes",
      ":material/autorenew: Lifecycle policies", ":material/backup: Backups"])
