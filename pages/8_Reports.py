@@ -1,4 +1,4 @@
-"""Module 8: Cost Reporting and Visualization (page 14 "Reports" in the brief's page list).
+"""Module 8: Cost Reporting and Visualization ("Reports" in the brief's page list).
 
 Kept as the last page because it consolidates every other module, including
 the final-demo answer: can the organisation cut costs by 15%?

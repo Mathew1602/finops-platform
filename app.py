@@ -73,6 +73,8 @@ MODULES = [
      "Infrastructure and cost needed as monthly requests grow"),
     ("pages/7_Cost_Optimizer.py", "7 · Cost Optimizer", ":material/auto_fix_high:",
      "Ranked cost-saving recommendations and the 15% target check"),
+    ("pages/8_Reports.py", "8 · Reports", ":material/summarize:",
+     "Management report with CSV and printable exports"),
     ("pages/9_Budget_Management.py", "9 · Budget Management", ":material/savings:",
      "Departmental budgets, thresholds and warnings (Floci Budgets)"),
     ("pages/10_Resource_Utilization.py", "10 · Resource Utilization", ":material/speed:",
@@ -83,9 +85,7 @@ MODULES = [
      "Fixed fleet vs auto scaling during campaigns"),
     ("pages/13_Storage_and_Backup.py", "13 · Storage and Backup", ":material/inventory_2:",
      "Storage classes, lifecycle policies and backup retention"),
-    ("pages/14_Reports.py", "8 · Reports", ":material/summarize:",
-     "Management report with CSV and printable exports"),
-    ("pages/15_Forecast_and_Anomalies.py", "Bonus · Forecast & Anomalies", ":material/query_stats:",
+    ("pages/14_Forecast_and_Anomalies.py", "Bonus · Forecast & Anomalies", ":material/query_stats:",
      "Cost forecasting and unusual-spend detection"),
 ]
 PER_ROW = 5
