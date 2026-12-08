@@ -19,7 +19,6 @@ tab_cost, tab_tags = st.tabs([":material/pie_chart: Cost allocation (billing rec
 
 # ================================================================== cost allocation
 with tab_cost:
-    ui.simulated_notice("Cost records are from the synthetic billing dataset; missing tags show as `(untagged)`.")
     months = B.full_months(df)
     period = st.selectbox("Period", ["Last complete month", "Last 3 complete months", "All data"])
     if period == "Last complete month" and months:

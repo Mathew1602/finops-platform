@@ -16,9 +16,6 @@ st.caption("Module 12: is it cheaper to run a fixed number of EC2 instances or a
            "follows demand during promotional campaigns? Both include the load balancer.")
 
 catalog, api_err = ui.get_catalog()
-ui.simulated_notice("Hourly demand and the campaigns are simulated; instance and load balancer prices come from "
-                    "the catalog.")
-
 with st.sidebar:
     st.subheader("Infrastructure")
     region = st.selectbox("Region", list(A.REGIONS), format_func=lambda r: f"{r} ({A.REGIONS[r]})")

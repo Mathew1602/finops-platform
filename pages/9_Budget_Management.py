@@ -14,9 +14,6 @@ st.caption("Module 9: monthly departmental budgets, thresholds, utilisation and 
            "in the Floci AWS Budgets API; spend comes from the simulated billing dataset.")
 
 df = ui.get_billing()
-ui.simulated_notice("Spend is from the synthetic billing dataset, because Floci's Budgets API reports $0 actual "
-                    "spend.")
-
 # ------------------------------------------------------------------ budgets and thresholds
 with st.sidebar:
     st.subheader("Thresholds (% of budget)")

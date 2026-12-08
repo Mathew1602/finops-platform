@@ -29,9 +29,6 @@ def capabilities():
 df = billing()
 ins = B.insights(df)
 
-st.error("Spend figures on this page come from the **simulated billing dataset**, because Floci Cost Explorer "
-         "returns no billing records. They are not actual AWS expenditure.", icon=":material/science:")
-
 k1, k2, k3, k4 = st.columns(4)
 if "last_month" in ins:
     lm, lv = ins["last_month"]

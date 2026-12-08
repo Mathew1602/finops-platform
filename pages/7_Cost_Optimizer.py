@@ -27,8 +27,6 @@ with st.sidebar:
 
 res = ui.run_optimizer(policy, backup, sched, commit, spot, asg, max_risk)
 recs, plan = res["recommendations"], res["plan"]
-ui.simulated_notice("Spend and utilisation are simulated; savings use catalog prices and documented assumptions.")
-
 # ------------------------------------------------------------------ target check
 target_pct = A.COST_REDUCTION_TARGET * 100
 k1, k2, k3, k4 = st.columns(4)
