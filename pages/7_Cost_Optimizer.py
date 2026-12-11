@@ -55,9 +55,18 @@ st.subheader("Recommendations ranked by financial impact")
 c1, c2 = st.columns([3, 2])
 with c1:
     by_rule = recs[recs.counted].groupby("rule").savings_month_usd.sum().sort_values().reset_index()
-    st.plotly_chart(px.bar(by_rule, x="savings_month_usd", y="rule", orientation="h", text_auto="$.0f",
-                           title="Monthly savings by rule", labels={"savings_month_usd": "USD / month", "rule": ""}),
-                    width="stretch")
+    by_rule["effect"] = by_rule.savings_month_usd.map(lambda v: "Cost increase" if v < 0 else "Saving")
+    by_rule["label"] = by_rule.savings_month_usd.map(lambda v: f"-${-v:,.0f}" if v < 0 else f"${v:,.0f}")
+    fig = px.bar(by_rule, x="savings_month_usd", y="rule", orientation="h", text="label", color="effect",
+                 color_discrete_map={"Saving": "#2a66c4", "Cost increase": "#e0533d"},
+                 title="Monthly savings by rule", labels={"savings_month_usd": "USD / month", "rule": "", "effect": ""})
+    fig.update_traces(textposition="outside", cliponaxis=False)
+    fig.update_yaxes(categoryorder="array", categoryarray=by_rule.rule.tolist())
+    fig.add_vline(x=0, line_width=1, line_color="#888")
+    st.plotly_chart(fig, width="stretch")
+    if (by_rule.savings_month_usd < 0).any():
+        st.caption("Red bars cost more than today: auto scaling adds capacity the fixed web tier lacks at peak "
+                   "hours, so it fixes a performance problem rather than saving money.")
 with c2:
     risk = recs[recs.counted].groupby("performance_risk").savings_month_usd.sum().reset_index()
     st.plotly_chart(px.pie(risk, names="performance_risk", values="savings_month_usd", hole=0.5,
